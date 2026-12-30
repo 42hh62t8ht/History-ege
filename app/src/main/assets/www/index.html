@@ -39,6 +39,7 @@ label{font-size:13px;color:var(--muted)}.statgrid{display:grid;grid-template-col
 <section id="quiz" class="hidden">
 <div class="qmeta"><span id="category">КУЛЬТУРА</span><span id="counter">1 / 20</span></div><div class="progress"><i id="bar"></i></div>
 <div id="visual" class="imagebox hidden"><div id="visualPlaceholder"><span class="symbol">🏛️</span><span id="visualText">Исторический объект</span></div><img id="questionImage" class="hidden" alt="" style="max-width:100%;max-height:160px;object-fit:contain;border-radius:10px"></div>
+<div id="credit" class="muted" style="font-size:11px"></div>
 <div class="question" id="question"></div><div class="options" id="options"></div><div id="feedback" class="feedback hidden"></div>
 <button class="primary hidden" id="next">Следующий вопрос</button>
 <button class="secondary" id="quit" style="width:100%;margin-top:10px">Завершить тренировку</button>
@@ -50,6 +51,7 @@ label{font-size:13px;color:var(--muted)}.statgrid{display:grid;grid-template-col
 </section>
 </main>
 <script src="questions.js"></script>
+<script src="credits.js"></script>
 <script>
 let DB=[], mode='all', deck=[], index=0, right=0, wrong=0, answered=false, errorsOnly=false;
 const $=id=>document.getElementById(id);
@@ -83,6 +85,9 @@ function start(){
 function render(){
  answered=false;let q=deck[index];$('category').textContent=({culture:'КУЛЬТУРА',events:'СОБЫТИЯ',people:'ЛИЧНОСТИ'})[q.category];
  $('counter').textContent=(index+1)+' / '+deck.length;$('bar').style.width=(index/deck.length*100)+'%';$('question').textContent=q.question;
+ const img=$('questionImage');img.removeAttribute('src');img.classList.add('hidden');$('visualPlaceholder').classList.remove('hidden');$('credit').textContent='';
+ img.onerror=()=>{img.classList.add('hidden');$('visualPlaceholder').classList.remove('hidden');$('credit').textContent=''};
+ img.onload=()=>{$('credit').textContent=(window.CREDITS||{})[deck[index].id]||''};
  if(q.image){$('visual').classList.remove('hidden');$('visualText').textContent=q.image.alt||'Историческое изображение';if(q.image.path){$('questionImage').src=q.image.path;$('questionImage').alt=q.image.alt||'';$('questionImage').classList.remove('hidden');$('visualPlaceholder').classList.add('hidden');}else{$('questionImage').classList.add('hidden');$('visualPlaceholder').classList.remove('hidden');}}else{$('visual').classList.add('hidden');}
  $('feedback').classList.add('hidden');$('next').classList.add('hidden');$('options').innerHTML='';
  let shuffled=q.options.map((v,i)=>({v,correct:v===q.answer})).sort(()=>Math.random()-.5);
