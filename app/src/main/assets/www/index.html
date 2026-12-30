@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#111827"><title>История | ЕГЭ</title>
+<style>
+:root{--bg:#0d1422;--panel:#172235;--panel2:#202e44;--text:#f2f5fa;--muted:#a9b5c7;--accent:#d8b46a;--good:#58c99a;--bad:#ed7d7d}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#111b2d,#0b1220 60%);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{max-width:620px;margin:auto;padding:22px 17px 40px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}.brand{font-weight:800;letter-spacing:.04em}.tag{color:var(--accent);font-size:12px;border:1px solid #6d5b39;padding:5px 9px;border-radius:20px}
+h1{font-size:29px;line-height:1.12;margin:8px 0 7px}h2{font-size:21px;margin:0 0 13px}.muted{color:var(--muted);font-size:14px;line-height:1.5}
+.panel{background:rgba(23,34,53,.94);border:1px solid #2b3a51;border-radius:19px;padding:17px;margin:14px 0;box-shadow:0 12px 30px #0002}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:18px 0}.mode{padding:14px 7px;text-align:center;border:1px solid #34445c;border-radius:14px;background:#172235;color:var(--text);font-weight:650}.mode.active{border-color:var(--accent);background:#332d22;color:#f5d89d}
+button,input,select{font:inherit}button{cursor:pointer}.primary{width:100%;border:0;border-radius:13px;padding:15px;background:var(--accent);color:#171717;font-weight:800;margin-top:12px}.secondary{border:1px solid #42536b;border-radius:12px;background:#202e44;color:var(--text);padding:11px 13px}.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
+input[type=number]{width:100%;background:#0e1929;color:var(--text);border:1px solid #3b4a60;padding:13px;border-radius:11px;margin-top:7px}
+label{font-size:13px;color:var(--muted)}.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#101b2c;padding:12px;border-radius:12px}.stat b{font-size:22px;display:block}.stat span{font-size:11px;color:var(--muted)}
+.progress{height:6px;background:#34445c;border-radius:8px;overflow:hidden;margin:12px 0 18px}.progress>i{display:block;height:100%;background:var(--accent);width:0}
+.qmeta{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.question{font-size:20px;line-height:1.4;margin:16px 0 18px}
+.options{display:grid;gap:9px}.opt{display:flex;gap:11px;align-items:center;width:100%;text-align:left;background:#202e44;color:var(--text);border:1px solid #354760;border-radius:13px;padding:14px}.letter{display:grid;place-items:center;min-width:28px;height:28px;border-radius:9px;background:#34445c;font-weight:800;color:#f1d89e}.opt.correct{border-color:var(--good);background:#18372f}.opt.wrong{border-color:var(--bad);background:#3a242b}.feedback{margin-top:14px;padding:13px;border-radius:12px;background:#101b2c;color:var(--muted);line-height:1.5}.hidden{display:none!important}.imagebox{height:170px;border-radius:13px;background:linear-gradient(135deg,#263953,#101827);display:grid;place-items:center;text-align:center;padding:18px;color:#c5d0df;margin:12px 0}.imagebox .symbol{font-size:42px;display:block;margin-bottom:7px}.foot{font-size:11px;color:#8190a4;text-align:center;margin-top:22px}
+</style></head><body><main>
+<div class="top"><div class="brand">ИСТОРИЯ <span style="color:var(--accent)">|</span> ЕГЭ</div><div class="tag">ОФЛАЙН-ТРЕНАЖЁР</div></div>
+<section id="home">
+<h1>Проверь знание истории</h1><p class="muted">Тренируйся на вопросах по истории России и всеобщей истории. Прогресс сохраняется на устройстве.</p>
+<div class="modes">
+<button class="mode active" data-mode="all">Все темы</button><button class="mode" data-mode="culture">Культура</button><button class="mode" data-mode="events">События</button>
+</div>
+<div class="modes" style="margin-top:-7px">
+<button class="mode" data-mode="people" style="grid-column:span 3">Личности</button>
+</div>
+<div class="panel">
+<h2>Новая тренировка</h2>
+<label for="count">Количество вопросов</label><input id="count" type="number" min="1" max="500" value="20">
+<p class="muted">Можно выбрать от 1 до 500. Вопросы подбираются с приоритетом новых и тех, где были ошибки.</p>
+<div class="row"><button class="secondary" id="errorsOnly">Только ошибки</button><button class="secondary" id="resetStats">Сбросить прогресс</button></div>
+<button class="primary" id="start">Начать тренировку</button>
+</div>
+<div class="panel"><h2>Моя статистика</h2><div class="statgrid">
+<div class="stat"><b id="seen">0</b><span>встречено</span></div><div class="stat"><b id="accuracy">—</b><span>точность</span></div><div class="stat"><b id="mistakes">0</b><span>ошибок</span></div>
+</div><p class="muted" id="substats" style="margin-bottom:0">Пока нет завершённых ответов.</p></div>
+<div class="foot">Версия прототипа · База вопросов расширяется отдельно</div>
+</section>
+<section id="quiz" class="hidden">
+<div class="qmeta"><span id="category">КУЛЬТУРА</span><span id="counter">1 / 20</span></div><div class="progress"><i id="bar"></i></div>
+<div id="visual" class="imagebox hidden"><div id="visualPlaceholder"><span class="symbol">🏛️</span><span id="visualText">Исторический объект</span></div><img id="questionImage" class="hidden" alt="" style="max-width:100%;max-height:160px;object-fit:contain;border-radius:10px"></div>
+<div class="question" id="question"></div><div class="options" id="options"></div><div id="feedback" class="feedback hidden"></div>
+<button class="primary hidden" id="next">Следующий вопрос</button>
+<button class="secondary" id="quit" style="width:100%;margin-top:10px">Завершить тренировку</button>
+</section>
+<section id="result" class="hidden">
+<h1>Тренировка завершена</h1><p class="muted" id="resultText"></p><div class="panel statgrid">
+<div class="stat"><b id="rightN">0</b><span>верно</span></div><div class="stat"><b id="wrongN">0</b><span>ошибки</span></div><div class="stat"><b id="percentN">0%</b><span>результат</span></div></div>
+<button class="primary" id="again">На главный экран</button>
+</section>
+</main>
+<script src="questions.js"></script>
+<script>
+let DB=[], mode='all', deck=[], index=0, right=0, wrong=0, answered=false, errorsOnly=false;
+const $=id=>document.getElementById(id);
+const readStats=()=>{try{return JSON.parse(localStorage.getItem('historyStats')||'{}')}catch(e){return {}}};
+const saveStats=s=>localStorage.setItem('historyStats',JSON.stringify(s));
+function statsFor(q){let s=readStats();return s[q.id]||{seen:0,correct:0,wrong:0,last:0};}
+function updateHome(){
+ let s=readStats(), seen=0,c=0,w=0;Object.values(s).forEach(x=>{seen+=x.seen||0;c+=x.correct||0;w+=x.wrong||0});
+ $('seen').textContent=seen;$('mistakes').textContent=w;$('accuracy').textContent=(c+w)?Math.round(c/(c+w)*100)+'%':'—';
+ $('substats').textContent=(c+w)?`Ответов: ${c+w}. Правильных: ${c}. Вопросов с ошибками: ${Object.values(s).filter(x=>x.wrong>x.correct).length}.`:'Пока нет завершённых ответов.';
+}
+function pickDeck(n){
+ let pool=DB.filter(q=>mode==='all'||q.category===mode);
+ if(errorsOnly)pool=pool.filter(q=>statsFor(q).wrong>statsFor(q).correct);
+ if(!pool.length)return [];
+ // Weighted sampling without replacement: unseen first, then weak questions, then correct reviews.
+ let selected=[];
+ while(pool.length&&selected.length<n){
+  let weights=pool.map(q=>{let s=statsFor(q);if(!s.seen)return 8;if(s.wrong>s.correct)return 6;if(s.correct===0)return 5;return 1.4;});
+  let total=weights.reduce((a,b)=>a+b,0),r=Math.random()*total,idx=0;
+  for(;idx<weights.length-1;idx++){r-=weights[idx];if(r<=0)break;}
+  selected.push(pool.splice(idx,1)[0]);
+ }
+ return selected;
+}
+function start(){
+ let n=Math.max(1,Math.min(500,parseInt($('count').value)||20));deck=pickDeck(n);
+ if(!deck.length){alert('В этой категории пока нет вопросов для выбранного режима.');return;}
+ index=0;right=0;wrong=0;$('home').classList.add('hidden');$('result').classList.add('hidden');$('quiz').classList.remove('hidden');render();
+}
+function render(){
+ answered=false;let q=deck[index];$('category').textContent=({culture:'КУЛЬТУРА',events:'СОБЫТИЯ',people:'ЛИЧНОСТИ'})[q.category];
+ $('counter').textContent=(index+1)+' / '+deck.length;$('bar').style.width=(index/deck.length*100)+'%';$('question').textContent=q.question;
+ if(q.image){$('visual').classList.remove('hidden');$('visualText').textContent=q.image.alt||'Историческое изображение';if(q.image.path){$('questionImage').src=q.image.path;$('questionImage').alt=q.image.alt||'';$('questionImage').classList.remove('hidden');$('visualPlaceholder').classList.add('hidden');}else{$('questionImage').classList.add('hidden');$('visualPlaceholder').classList.remove('hidden');}}else{$('visual').classList.add('hidden');}
+ $('feedback').classList.add('hidden');$('next').classList.add('hidden');$('options').innerHTML='';
+ let shuffled=q.options.map((v,i)=>({v,correct:v===q.answer})).sort(()=>Math.random()-.5);
+ shuffled.forEach((o,i)=>{let b=document.createElement('button');b.className='opt';b.innerHTML=`<span class="letter">${'АБВГ'[i]}</span><span></span>`;b.children[1].textContent=o.v;b.onclick=()=>choose(b,o,q);$('options').appendChild(b);});
+}
+function choose(btn,opt,q){
+ if(answered)return;answered=true;let s=readStats(),st=s[q.id]||{seen:0,correct:0,wrong:0,last:0};st.seen++;st.last=Date.now();
+ if(opt.correct){right++;st.correct++;btn.classList.add('correct');$('feedback').textContent='Верно. '+q.explanation;}
+ else{wrong++;st.wrong++;btn.classList.add('wrong');$('feedback').textContent='Неверно. Правильный ответ: '+q.answer+'. '+q.explanation;[...$('options').children].forEach(b=>{if(b.children[1].textContent===q.answer)b.classList.add('correct')});}
+ s[q.id]=st;saveStats(s);$('feedback').classList.remove('hidden');$('next').classList.remove('hidden');$('bar').style.width=((index+1)/deck.length*100)+'%';
+ $('next').textContent=index===deck.length-1?'Посмотреть результат':'Следующий вопрос';
+}
+function finish(){
+ $('quiz').classList.add('hidden');$('result').classList.remove('hidden');let total=right+wrong;
+ $('rightN').textContent=right;$('wrongN').textContent=wrong;$('percentN').textContent=total?Math.round(right/total*100)+'%':'0%';
+ $('resultText').textContent=`Ты ответил на ${total} из ${deck.length} вопросов. Прогресс сохранён на устройстве.`;updateHome();
+}
+document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{document.querySelectorAll('.mode').forEach(x=>x.classList.remove('active'));b.classList.add('active');mode=b.dataset.mode;});
+$('start').onclick=()=>{errorsOnly=false;start()};$('next').onclick=()=>{if(index<deck.length-1){index++;render()}else finish()};
+$('quit').onclick=finish;$('again').onclick=()=>{$('result').classList.add('hidden');$('home').classList.remove('hidden');updateHome()};
+$('errorsOnly').onclick=()=>{errorsOnly=true;start()};
+$('resetStats').onclick=()=>{if(confirm('Удалить всю локальную статистику?')){localStorage.removeItem('historyStats');updateHome();}};
+DB=window.QUESTIONS||[];updateHome();if(!DB.length)alert('Не удалось загрузить локальную базу вопросов.');
+</script></body></html>
