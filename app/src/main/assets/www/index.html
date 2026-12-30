@@ -1,28 +1,25 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#111827"><title>История | ЕГЭ</title>
+<meta name="theme-color" content="#f2f2f7"><title>История | ЕГЭ</title>
 <style>
-:root{--bg:#0d1422;--panel:#172235;--panel2:#202e44;--text:#f2f5fa;--muted:#a9b5c7;--accent:#d8b46a;--good:#58c99a;--bad:#ed7d7d}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#111b2d,#0b1220 60%);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
-main{max-width:620px;margin:auto;padding:22px 17px 40px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}.brand{font-weight:800;letter-spacing:.04em}.tag{color:var(--accent);font-size:12px;border:1px solid #6d5b39;padding:5px 9px;border-radius:20px}
-h1{font-size:29px;line-height:1.12;margin:8px 0 7px}h2{font-size:21px;margin:0 0 13px}.muted{color:var(--muted);font-size:14px;line-height:1.5}
-.panel{background:rgba(23,34,53,.94);border:1px solid #2b3a51;border-radius:19px;padding:17px;margin:14px 0;box-shadow:0 12px 30px #0002}
-.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:18px 0}.mode{padding:14px 7px;text-align:center;border:1px solid #34445c;border-radius:14px;background:#172235;color:var(--text);font-weight:650}.mode.active{border-color:var(--accent);background:#332d22;color:#f5d89d}
-button,input,select{font:inherit}button{cursor:pointer}.primary{width:100%;border:0;border-radius:13px;padding:15px;background:var(--accent);color:#171717;font-weight:800;margin-top:12px}.secondary{border:1px solid #42536b;border-radius:12px;background:#202e44;color:var(--text);padding:11px 13px}.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
-input[type=number]{width:100%;background:#0e1929;color:var(--text);border:1px solid #3b4a60;padding:13px;border-radius:11px;margin-top:7px}
-label{font-size:13px;color:var(--muted)}.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#101b2c;padding:12px;border-radius:12px}.stat b{font-size:22px;display:block}.stat span{font-size:11px;color:var(--muted)}
-.progress{height:6px;background:#34445c;border-radius:8px;overflow:hidden;margin:12px 0 18px}.progress>i{display:block;height:100%;background:var(--accent);width:0}
-.qmeta{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.question{font-size:20px;line-height:1.4;margin:16px 0 18px}
-.options{display:grid;gap:9px}.opt{display:flex;gap:11px;align-items:center;width:100%;text-align:left;background:#202e44;color:var(--text);border:1px solid #354760;border-radius:13px;padding:14px}.letter{display:grid;place-items:center;min-width:28px;height:28px;border-radius:9px;background:#34445c;font-weight:800;color:#f1d89e}.opt.correct{border-color:var(--good);background:#18372f}.opt.wrong{border-color:var(--bad);background:#3a242b}.feedback{margin-top:14px;padding:13px;border-radius:12px;background:#101b2c;color:var(--muted);line-height:1.5}.hidden{display:none!important}.imagebox{height:170px;border-radius:13px;background:linear-gradient(135deg,#263953,#101827);display:grid;place-items:center;text-align:center;padding:18px;color:#c5d0df;margin:12px 0}.imagebox .symbol{font-size:42px;display:block;margin-bottom:7px}.foot{font-size:11px;color:#8190a4;text-align:center;margin-top:22px}
+:root{--bg:#f2f2f7;--card:#fff;--text:#1c1c1e;--muted:#6c6c70;--accent:#0071e3;--fill:#e9e9ee;--line:#e5e5ea;--good:#248a3d;--bad:#d70015}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:var(--bg);color:var(--text);font:17px/1.4 -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;min-height:100vh}
+main{max-width:600px;margin:auto;padding:20px 16px 40px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.brand{font-weight:600;font-size:13px;color:var(--muted);letter-spacing:.04em}.tag{color:var(--muted);font-size:12px;background:var(--fill);padding:4px 10px;border-radius:20px}
+h1{font-size:32px;letter-spacing:-.02em;line-height:1.15;margin:0 0 8px}h2{font-size:20px;letter-spacing:-.01em;margin:0 0 12px}.muted{color:var(--muted);font-size:14px;line-height:1.45}
+.panel{background:var(--card);border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 1px 3px #0000000d}
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin:18px 0;background:var(--fill);padding:3px;border-radius:12px}.mode{min-height:40px;padding:6px 2px;border:0;border-radius:9px;background:transparent;color:var(--text);font-size:13px}.mode.active{background:var(--card);font-weight:600;box-shadow:0 2px 6px #0000001f}
+button,input{font:inherit}button{cursor:pointer;transition:transform .1s,opacity .1s}button:active{transform:scale(.98);opacity:.75}.primary{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--accent);color:#fff;font-weight:600;margin-top:12px}.secondary{min-height:46px;border:0;border-radius:12px;background:var(--fill);color:var(--accent);font-size:15px;padding:10px}.row{display:flex;gap:10px}.row>*{flex:1}
+input[type=number]{width:100%;background:var(--fill);color:var(--text);border:0;padding:13px 14px;border-radius:12px;margin-top:6px}
+label{font-size:14px;color:var(--muted)}.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:var(--bg);padding:12px;border-radius:14px;text-align:center}.panel.statgrid .stat{background:var(--bg)}.stat b{font-size:26px;display:block;letter-spacing:-.02em}.stat span{font-size:12px;color:var(--muted)}
+.progress{height:5px;background:#dedee3;border-radius:8px;overflow:hidden;margin:10px 0 18px}.progress>i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.qmeta{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;font-weight:600}.question{font-size:22px;font-weight:600;letter-spacing:-.01em;line-height:1.32;margin:14px 0 18px}
+.options{display:grid;gap:10px}.opt{display:flex;gap:12px;align-items:center;width:100%;min-height:56px;text-align:left;background:var(--card);color:var(--text);border:2px solid transparent;border-radius:16px;padding:12px 14px;box-shadow:0 1px 3px #0000000d}.letter{display:grid;place-items:center;min-width:28px;height:28px;border-radius:50%;background:var(--fill);font-size:14px;font-weight:600;color:var(--muted)}.opt.correct{border-color:var(--good);background:#e8f6ec}.opt.wrong{border-color:var(--bad);background:#fdebed}.feedback{margin-top:14px;padding:14px;border-radius:16px;background:var(--card);font-size:15px}.hidden{display:none!important}.imagebox{min-height:180px;border-radius:20px;background:var(--card);display:grid;place-items:center;text-align:center;padding:10px;color:var(--muted);margin:0 0 6px}.imagebox img{max-height:260px!important;border-radius:12px!important}.imagebox .symbol{font-size:42px;display:block;margin-bottom:7px}.foot{font-size:12px;color:var(--muted);text-align:center;margin-top:22px}
 </style></head><body><main>
-<div class="top"><div class="brand">ИСТОРИЯ <span style="color:var(--accent)">|</span> ЕГЭ</div><div class="tag">ОФЛАЙН-ТРЕНАЖЁР</div></div>
+<div class="top"><div class="brand">ИСТОРИЯ · ЕГЭ</div><div class="tag">ОФЛАЙН-ТРЕНАЖЁР</div></div>
 <section id="home">
 <h1>Проверь знание истории</h1><p class="muted">Тренируйся на вопросах по истории России и всеобщей истории. Прогресс сохраняется на устройстве.</p>
 <div class="modes">
-<button class="mode active" data-mode="all">Все темы</button><button class="mode" data-mode="culture">Культура</button><button class="mode" data-mode="events">События</button>
-</div>
-<div class="modes" style="margin-top:-7px">
-<button class="mode" data-mode="people" style="grid-column:span 3">Личности</button>
+<button class="mode active" data-mode="all">Все темы</button><button class="mode" data-mode="culture">Культура</button><button class="mode" data-mode="events">События</button><button class="mode" data-mode="people">Личности</button>
 </div>
 <div class="panel">
 <h2>Новая тренировка</h2>
