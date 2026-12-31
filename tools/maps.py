@@ -26,7 +26,7 @@ def draw(mid, box, numbers, names, arrows, stars=()):
         p = [m(*xy(a)) for a in pts]
         for i in range(len(p)-1):
             last = i == len(p)-2
-            ax.annotate('', xy=p[i+1], xytext=p[i], zorder=5, arrowprops=dict(arrowstyle='-|>' if last else '-', color=col, lw=3, linestyle='--' if dashed else '-', mutation_scale=20, shrinkA=0, shrinkB=8 if last else 0))
+            ax.annotate('', xy=p[i+1], xytext=p[i], zorder=5, arrowprops=dict(arrowstyle='-|>' if last else '-', color=col, lw=3, linestyle='--' if dashed else '-', mutation_scale=20, shrinkA=0, shrinkB=12 if last else 0))
     for n in names:
         x, y = m(*C[n]); ax.plot(x, y, 'o', color='#222', ms=5, zorder=6)
         ax.annotate(n, (x,y), xytext=(6,4), textcoords='offset points', fontsize=10, zorder=7, bbox=dict(fc='#ffffffcc', ec='none', pad=1))
