@@ -21,6 +21,7 @@ jobs:
         with:
           gradle-version: '8.9'
       - run: python3 tools/fetch_images.py
+      - run: pip install --quiet matplotlib basemap basemap-data && python3 tools/maps.py --draw
       - run: gradle assembleDebug
       - run: cp app/build/outputs/apk/debug/app-debug.apk istoria-ege.apk
       - uses: actions/upload-artifact@v4

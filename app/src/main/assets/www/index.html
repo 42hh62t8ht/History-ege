@@ -20,6 +20,9 @@ button.stat{border:0;color:var(--text);line-height:inherit}button.stat span{colo
 .flip{display:block;width:100%;min-height:330px;background:var(--card);color:var(--text);border:0;border-radius:24px;padding:18px;box-shadow:0 8px 24px #0000001a;font-size:19px;text-align:center}
 .flip img{max-width:100%;max-height:270px;border-radius:12px}.flip .hint{display:block;margin-top:14px;color:var(--muted);font-size:13px}.flip.turn{animation:turn .25s ease-out}@keyframes turn{from{transform:rotateY(90deg)}to{transform:none}}
 .decks{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.score{display:flex;justify-content:space-between;font-weight:600;font-size:14px;margin:12px 0}
+.imagebox.map{padding:4px}.imagebox.map img{max-height:none!important;width:100%}
+.zoom{position:fixed;inset:0;background:#000d;z-index:9;overflow:auto;touch-action:pan-x pan-y pinch-zoom}.zoom img{width:220%;display:block}
+.atlas img{width:100%;border-radius:12px;display:block;margin:8px 0}.atlas ol{margin:10px 0 0;padding-left:22px}
 </style></head><body><main>
 <div class="top"><div class="brand">ИСТОРИЯ · ЕГЭ</div><div class="tag">ОФЛАЙН-ТРЕНАЖЁР</div></div>
 <section id="home">
@@ -28,7 +31,9 @@ button.stat{border:0;color:var(--text);line-height:inherit}button.stat span{colo
 <div class="modes">
 <button class="mode active" data-mode="all">Все темы</button><button class="mode" data-mode="culture">Культура</button><button class="mode" data-mode="events">События</button><button class="mode" data-mode="people">Личности</button>
 </div>
-<div class="panel"><h2>Карты: учить и играть</h2><p class="muted">Вспомни ответ и переверни карту. Серия верных даёт больше очков, а незнакомые карты возвращаются.</p>
+<div class="panel"><h2>Карты войн и походов</h2><p class="muted">Как на ЕГЭ: стрелки, города под цифрами и задания к ним. Нажми на карту, чтобы увеличить.</p>
+<div class="row"><button class="secondary" id="openAtlas">Атлас с подсказками</button><button class="primary" id="mapQuiz" style="margin:0">Задания</button></div></div>
+<div class="panel"><h2>Карточки: учить и играть</h2><p class="muted">Вспомни ответ и переверни карту. Серия верных даёт больше очков, а незнакомые карты возвращаются.</p>
 <div class="decks"><button class="secondary" data-deck="paint">🖼 Картины</button><button class="secondary" data-deck="events">📅 Даты</button><button class="secondary" data-deck="people">👤 Личности</button><button class="secondary" data-deck="culture">🏛 Культура</button></div>
 <p class="muted" id="record" style="margin-bottom:0"></p></div>
 <div class="panel">
@@ -53,6 +58,11 @@ button.stat{border:0;color:var(--text);line-height:inherit}button.stat span{colo
 <button class="flip" id="card"></button>
 <div class="row hidden" id="judge" style="margin-top:14px"><button class="secondary" id="no">Не знаю</button><button class="primary" id="yes" style="margin:0">Знаю</button></div>
 </section>
+<section id="atlas" class="hidden">
+<button class="secondary" id="atlasBack">‹ Назад</button><h1 style="margin-top:16px">Атлас</h1>
+<p class="muted">Сначала назови города под цифрами сам, потом открой подсказку.</p><div id="atlasList"></div>
+</section>
+<div id="zoom" class="zoom hidden"><img id="zoomImg" alt="Карта крупно"></div>
 <section id="quiz" class="hidden">
 <div class="qmeta"><span id="category">КУЛЬТУРА</span><span id="counter">1 / 20</span></div><div class="progress"><i id="bar"></i></div>
 <div id="visual" class="imagebox hidden"><div id="visualPlaceholder"><span class="symbol">🏛️</span><span id="visualText">Исторический объект</span></div><img id="questionImage" class="hidden" alt="" style="max-width:100%;max-height:160px;object-fit:contain;border-radius:10px"></div>
@@ -69,6 +79,7 @@ button.stat{border:0;color:var(--text);line-height:inherit}button.stat span{colo
 </main>
 <script src="questions.js"></script>
 <script src="credits.js"></script>
+<script src="maps.js"></script>
 <script>
 let DB=[], mode='all', deck=[], index=0, right=0, wrong=0, answered=false, errorsOnly=false;
 const $=id=>document.getElementById(id);
@@ -100,11 +111,12 @@ function start(){
  index=0;right=0;wrong=0;$('home').classList.add('hidden');$('result').classList.add('hidden');$('quiz').classList.remove('hidden');render();
 }
 function render(){
- answered=false;let q=deck[index];$('category').textContent=({culture:'КУЛЬТУРА',events:'СОБЫТИЯ',people:'ЛИЧНОСТИ'})[q.category];
+ answered=false;let q=deck[index];$('category').textContent=({culture:'КУЛЬТУРА',events:'СОБЫТИЯ',people:'ЛИЧНОСТИ',maps:'КАРТЫ'})[q.category];
  $('counter').textContent=(index+1)+' / '+deck.length;$('bar').style.width=(index/deck.length*100)+'%';$('question').textContent=q.question;
  const img=$('questionImage');img.removeAttribute('src');img.classList.add('hidden');$('visualPlaceholder').classList.remove('hidden');$('credit').textContent='';
  img.onerror=()=>{img.classList.add('hidden');$('visualPlaceholder').classList.remove('hidden');$('credit').textContent=''};
  img.onload=()=>{$('credit').textContent=(window.CREDITS||{})[deck[index].id]||''};
+ $('visual').classList.toggle('map',q.category==='maps');
  if(q.image){$('visual').classList.remove('hidden');$('visualText').textContent=q.image.alt||'Историческое изображение';if(q.image.path){$('questionImage').src=q.image.path;$('questionImage').alt=q.image.alt||'';$('questionImage').classList.remove('hidden');$('visualPlaceholder').classList.add('hidden');}else{$('questionImage').classList.add('hidden');$('visualPlaceholder').classList.remove('hidden');}}else{$('visual').classList.add('hidden');}
  $('feedback').classList.add('hidden');$('next').classList.add('hidden');$('options').innerHTML='';
  let shuffled=q.options.map((v,i)=>({v,correct:v===q.answer})).sort(()=>Math.random()-.5);
@@ -140,6 +152,19 @@ function flip(){
 }
 function judge(ok){if(!flipped||!cur)return;if(ok){streak++;score+=10*Math.min(streak,5)}else{streak=0;missed++;cDeck.splice(Math.min(3,cDeck.length),0,cur)}nextCard()}
 function closeCards(){$('cards').classList.add('hidden');$('home').classList.remove('hidden');showRecord();scrollTo(0,0)}
+function zoom(src){$('zoomImg').src=src;$('zoom').classList.remove('hidden')}
+function startMaps(){
+ const groups=(window.MAPS||[]).map(m=>({r:Math.random(),qs:DB.filter(q=>q.id.startsWith('map_'+m.id))})).sort((a,b)=>a.r-b.r);
+ deck=groups.flatMap(g=>g.qs);if(!deck.length)return;index=right=wrong=0;$('home').classList.add('hidden');$('quiz').classList.remove('hidden');render();scrollTo(0,0);
+}
+function openAtlas(){
+ const list=$('atlasList');list.innerHTML='';
+ (window.MAPS||[]).forEach(m=>{const d=document.createElement('div');d.className='panel atlas';const add=(t,x)=>{const e=document.createElement(t);e.textContent=x;d.appendChild(e);return e};
+  add('h2',m.title);const img=add('img','');img.src='images/maps/'+m.id+'.png';img.alt=m.title;img.loading='lazy';img.onclick=()=>zoom(img.src);add('p',m.note).className='muted';
+  const b=add('button','Показать подсказки');b.className='secondary';const ol=add('ol','');ol.className='hidden';m.key.forEach(k=>{const li=document.createElement('li');li.textContent=k;ol.appendChild(li)});
+  b.onclick=()=>{const hide=ol.classList.toggle('hidden');b.textContent=hide?'Показать подсказки':'Скрыть подсказки'};list.appendChild(d)});
+ $('home').classList.add('hidden');$('atlas').classList.remove('hidden');scrollTo(0,0);
+}
 function choose(btn,opt,q){
  if(answered)return;answered=true;let s=readStats(),st=s[q.id]||{seen:0,correct:0,wrong:0,last:0};st.seen++;st.last=Date.now();
  if(opt.correct){right++;st.correct++;btn.classList.add('correct');$('feedback').textContent='Верно. '+q.explanation;}
@@ -166,6 +191,7 @@ function route(){
  $('errors').classList.toggle('hidden',!open);$('home').classList.toggle('hidden',open||!$('result').classList.contains('hidden'));scrollTo(0,0);
 }
 document.querySelectorAll('[data-deck]').forEach(b=>b.onclick=()=>startCards(b.dataset.deck));$('card').onclick=flip;$('yes').onclick=()=>judge(true);$('no').onclick=()=>judge(false);$('cardsBack').onclick=closeCards;showRecord();
+$('openAtlas').onclick=openAtlas;$('atlasBack').onclick=()=>{$('atlas').classList.add('hidden');$('home').classList.remove('hidden');scrollTo(0,0)};$('mapQuiz').onclick=startMaps;$('zoom').onclick=()=>$('zoom').classList.add('hidden');$('questionImage').onclick=()=>zoom($('questionImage').src);
 $('showErrors').onclick=()=>{location.hash='errors'};$('back').onclick=()=>{location.hash='home'};addEventListener('hashchange',route);
 document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{document.querySelectorAll('.mode').forEach(x=>x.classList.remove('active'));b.classList.add('active');mode=b.dataset.mode;});
 $('start').onclick=()=>{errorsOnly=false;start()};$('next').onclick=()=>{if(index<deck.length-1){index++;render()}else finish()};
