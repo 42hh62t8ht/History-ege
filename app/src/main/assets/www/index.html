@@ -15,13 +15,22 @@ label{font-size:14px;color:var(--muted)}.statgrid{display:grid;grid-template-col
 .qmeta{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;font-weight:600}.question{font-size:22px;font-weight:600;letter-spacing:-.01em;line-height:1.32;margin:14px 0 18px}
 .options{display:grid;gap:10px}.opt{display:flex;gap:12px;align-items:center;width:100%;min-height:56px;text-align:left;background:var(--card);color:var(--text);border:2px solid transparent;border-radius:16px;padding:12px 14px;box-shadow:0 1px 3px #0000000d}.letter{display:grid;place-items:center;min-width:28px;height:28px;border-radius:50%;background:var(--fill);font-size:14px;font-weight:600;color:var(--muted)}.opt.correct{border-color:var(--good);background:#e8f6ec}.opt.wrong{border-color:var(--bad);background:#fdebed}.feedback{margin-top:14px;padding:14px;border-radius:16px;background:var(--card);font-size:15px}.hidden{display:none!important}.imagebox{min-height:180px;border-radius:20px;background:var(--card);display:grid;place-items:center;text-align:center;padding:10px;color:var(--muted);margin:0 0 6px}.imagebox img{max-height:260px!important;border-radius:12px!important}.imagebox .symbol{font-size:42px;display:block;margin-bottom:7px}.foot{font-size:12px;color:var(--muted);text-align:center;margin-top:22px}
 button.stat{border:0;color:var(--text);line-height:inherit}button.stat span{color:var(--accent)}.err b{display:block;margin-bottom:8px}.err p{margin:6px 0 0;font-size:15px}.err .ok{color:var(--good);font-weight:600}
+.cover{display:block;width:220px;height:220px;margin:0 auto 18px;border-radius:44px;image-rendering:pixelated;box-shadow:0 10px 26px #0000002e}
+.info{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.info b{display:block}.info span{display:block;color:var(--muted);font-size:14px}
+.flip{display:block;width:100%;min-height:330px;background:var(--card);color:var(--text);border:0;border-radius:24px;padding:18px;box-shadow:0 8px 24px #0000001a;font-size:19px;text-align:center}
+.flip img{max-width:100%;max-height:270px;border-radius:12px}.flip .hint{display:block;margin-top:14px;color:var(--muted);font-size:13px}.flip.turn{animation:turn .25s ease-out}@keyframes turn{from{transform:rotateY(90deg)}to{transform:none}}
+.decks{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.score{display:flex;justify-content:space-between;font-weight:600;font-size:14px;margin:12px 0}
 </style></head><body><main>
 <div class="top"><div class="brand">ИСТОРИЯ · ЕГЭ</div><div class="tag">ОФЛАЙН-ТРЕНАЖЁР</div></div>
 <section id="home">
+<img class="cover" src="cover.png" alt="">
 <h1>Проверь знание истории</h1><p class="muted">Тренируйся на вопросах по истории России и всеобщей истории. Прогресс сохраняется на устройстве.</p>
 <div class="modes">
 <button class="mode active" data-mode="all">Все темы</button><button class="mode" data-mode="culture">Культура</button><button class="mode" data-mode="events">События</button><button class="mode" data-mode="people">Личности</button>
 </div>
+<div class="panel"><h2>Карты: учить и играть</h2><p class="muted">Вспомни ответ и переверни карту. Серия верных даёт больше очков, а незнакомые карты возвращаются.</p>
+<div class="decks"><button class="secondary" data-deck="paint">🖼 Картины</button><button class="secondary" data-deck="events">📅 Даты</button><button class="secondary" data-deck="people">👤 Личности</button><button class="secondary" data-deck="culture">🏛 Культура</button></div>
+<p class="muted" id="record" style="margin-bottom:0"></p></div>
 <div class="panel">
 <h2>Новая тренировка</h2>
 <label for="count">Количество вопросов</label><input id="count" type="number" min="1" max="500" value="20">
@@ -37,6 +46,12 @@ button.stat{border:0;color:var(--text);line-height:inherit}button.stat span{colo
 <section id="errors" class="hidden">
 <button class="secondary" id="back">‹ Назад</button>
 <h1 style="margin-top:16px">Мои ошибки</h1><div id="errorList"></div>
+</section>
+<section id="cards" class="hidden">
+<button class="secondary" id="cardsBack">‹ Назад</button>
+<div class="score"><span id="cLeft"></span><span id="cStreak"></span><span id="cScore"></span></div>
+<button class="flip" id="card"></button>
+<div class="row hidden" id="judge" style="margin-top:14px"><button class="secondary" id="no">Не знаю</button><button class="primary" id="yes" style="margin:0">Знаю</button></div>
 </section>
 <section id="quiz" class="hidden">
 <div class="qmeta"><span id="category">КУЛЬТУРА</span><span id="counter">1 / 20</span></div><div class="progress"><i id="bar"></i></div>
@@ -95,11 +110,41 @@ function render(){
  let shuffled=q.options.map((v,i)=>({v,correct:v===q.answer})).sort(()=>Math.random()-.5);
  shuffled.forEach((o,i)=>{let b=document.createElement('button');b.className='opt';b.innerHTML=`<span class="letter">${'АБВГ'[i]}</span><span></span>`;b.children[1].textContent=o.v;b.onclick=()=>choose(b,o,q);$('options').appendChild(b);});
 }
+function infoBlock(q){
+ const d=document.createElement('div'),i=q.info;if(!i)return d;d.className='info';
+ [['b','«'+i.title+'»'],['span',i.author+' · '+i.year],['span',i.about]].forEach(([t,x])=>{const e=document.createElement(t);e.textContent=x;d.appendChild(e)});return d;
+}
+let cDeck=[],cur=null,flipped=false,score=0,streak=0,total=0,missed=0;
+const best=()=>{try{return +localStorage.getItem('cardsBest')||0}catch(e){return 0}};
+function showRecord(){$('record').textContent=best()?'Рекорд: '+best()+' очков':'Рекорда пока нет.'}
+function startCards(kind){
+ const pool=DB.filter(q=>kind==='paint'?q.info&&q.image:kind==='culture'?q.category==='culture'&&!/эту картину|эта картина/.test(q.question):q.category===kind);
+ cDeck=pool.map(q=>({q,paint:kind==='paint',r:Math.random()})).sort((a,b)=>a.r-b.r).slice(0,15);
+ score=streak=missed=0;total=cDeck.length;$('home').classList.add('hidden');$('cards').classList.remove('hidden');nextCard();scrollTo(0,0);
+}
+function stats(){$('cLeft').textContent='Карт: '+cDeck.length;$('cStreak').textContent='🔥 '+streak;$('cScore').textContent='★ '+score}
+function add(tag,text,cls){const e=document.createElement(tag);e.textContent=text;e.className=cls||'';$('card').appendChild(e);return e}
+function nextCard(){
+ cur=cDeck.shift();flipped=false;const c=$('card');c.innerHTML='';$('judge').classList.add('hidden');
+ if(!cur){stats();const rec=score>best();if(rec)try{localStorage.setItem('cardsBest',score)}catch(e){}
+  add('h2','Колода пройдена!');add('p','Очки: '+score+(rec?' · новый рекорд!':''));add('p','Карт: '+total+', возвратов: '+missed,'muted');add('span','Нажми, чтобы выйти','hint');return}
+ cDeck.unshift(cur);stats();cDeck.shift();
+ if(cur.paint){const img=add('img','');img.src=cur.q.image.path;img.alt='Картина';img.onerror=()=>{img.replaceWith(document.createTextNode('🖼 '+cur.q.info.title))};add('p','Название, автор и год?')}else add('p',cur.q.question);
+ add('span','Нажми, чтобы перевернуть','hint');
+}
+function flip(){
+ if(!cur){closeCards();return}if(flipped)return;flipped=true;const c=$('card');c.innerHTML='';
+ if(!cur.paint){add('h2',cur.q.answer);add('p',cur.q.explanation,'muted')}else{const img=add('img','');img.src=cur.q.image.path;img.style.maxHeight='180px';img.onerror=()=>img.remove()}
+ if(cur.paint||cur.q.info)c.appendChild(infoBlock(cur.q));
+ c.classList.remove('turn');void c.offsetWidth;c.classList.add('turn');$('judge').classList.remove('hidden');
+}
+function judge(ok){if(!flipped||!cur)return;if(ok){streak++;score+=10*Math.min(streak,5)}else{streak=0;missed++;cDeck.splice(Math.min(3,cDeck.length),0,cur)}nextCard()}
+function closeCards(){$('cards').classList.add('hidden');$('home').classList.remove('hidden');showRecord();scrollTo(0,0)}
 function choose(btn,opt,q){
  if(answered)return;answered=true;let s=readStats(),st=s[q.id]||{seen:0,correct:0,wrong:0,last:0};st.seen++;st.last=Date.now();
  if(opt.correct){right++;st.correct++;btn.classList.add('correct');$('feedback').textContent='Верно. '+q.explanation;}
  else{wrong++;st.wrong++;btn.classList.add('wrong');$('feedback').textContent='Неверно. Правильный ответ: '+q.answer+'. '+q.explanation;[...$('options').children].forEach(b=>{if(b.children[1].textContent===q.answer)b.classList.add('correct')});}
- s[q.id]=st;saveStats(s);$('feedback').classList.remove('hidden');$('next').classList.remove('hidden');$('bar').style.width=((index+1)/deck.length*100)+'%';
+ s[q.id]=st;saveStats(s);$('feedback').appendChild(infoBlock(q));$('feedback').classList.remove('hidden');$('next').classList.remove('hidden');$('bar').style.width=((index+1)/deck.length*100)+'%';
  $('next').textContent=index===deck.length-1?'Посмотреть результат':'Следующий вопрос';
 }
 function finish(){
@@ -107,23 +152,25 @@ function finish(){
  $('rightN').textContent=right;$('wrongN').textContent=wrong;$('percentN').textContent=total?Math.round(right/total*100)+'%':'0%';
  $('resultText').textContent=`Ты ответил на ${total} из ${deck.length} вопросов. Прогресс сохранён на устройстве.`;updateHome();
 }
+function add2(box,src){const e=document.createElement('img');e.src=src;e.style.cssText='max-width:100%;max-height:160px;border-radius:10px';e.onerror=()=>e.remove();box.appendChild(e)}
 function showErrors(){
  const s=readStats(),list=$('errorList');list.innerHTML='';
  const bad=DB.filter(q=>s[q.id]&&s[q.id].wrong>0).sort((a,b)=>s[b.id].wrong-s[a.id].wrong);
  const add=(box,tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;box.appendChild(e)};
  if(!bad.length)add(list,'p','muted','Ошибок пока нет.');
- bad.forEach(q=>{const d=document.createElement('div');d.className='panel err';add(d,'b','',q.question);add(d,'p','ok','Ответ: '+q.answer);add(d,'p','',q.explanation);add(d,'p','muted','Ошибок: '+s[q.id].wrong);list.appendChild(d)});
+ bad.forEach(q=>{const d=document.createElement('div');d.className='panel err';add(d,'b','',q.question);if(q.image){const img=add2(d,q.image.path)}add(d,'p','ok','Ответ: '+q.answer);add(d,'p','',q.explanation);d.appendChild(infoBlock(q));add(d,'p','muted','Ошибок: '+s[q.id].wrong);list.appendChild(d)});
 }
 function route(){
  if(!$('quiz').classList.contains('hidden'))return;
  const open=location.hash==='#errors';if(open){showErrors();$('result').classList.add('hidden')}
  $('errors').classList.toggle('hidden',!open);$('home').classList.toggle('hidden',open||!$('result').classList.contains('hidden'));scrollTo(0,0);
 }
+document.querySelectorAll('[data-deck]').forEach(b=>b.onclick=()=>startCards(b.dataset.deck));$('card').onclick=flip;$('yes').onclick=()=>judge(true);$('no').onclick=()=>judge(false);$('cardsBack').onclick=closeCards;showRecord();
 $('showErrors').onclick=()=>{location.hash='errors'};$('back').onclick=()=>{location.hash='home'};addEventListener('hashchange',route);
 document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{document.querySelectorAll('.mode').forEach(x=>x.classList.remove('active'));b.classList.add('active');mode=b.dataset.mode;});
 $('start').onclick=()=>{errorsOnly=false;start()};$('next').onclick=()=>{if(index<deck.length-1){index++;render()}else finish()};
 $('quit').onclick=finish;$('again').onclick=()=>{$('result').classList.add('hidden');$('home').classList.remove('hidden');updateHome()};
 $('errorsOnly').onclick=()=>{errorsOnly=true;start()};
-$('resetStats').onclick=()=>{if(confirm('Удалить всю локальную статистику?')){localStorage.removeItem('historyStats');updateHome();}};
+$('resetStats').onclick=()=>{const b=$('resetStats');if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Нажми ещё раз';setTimeout(()=>{delete b.dataset.armed;b.textContent='Сбросить прогресс'},3000);return}delete b.dataset.armed;b.textContent='Сбросить прогресс';localStorage.removeItem('historyStats');updateHome();};
 DB=window.QUESTIONS||[];updateHome();route();if(!DB.length)alert('Не удалось загрузить локальную базу вопросов.');
 </script></body></html>
