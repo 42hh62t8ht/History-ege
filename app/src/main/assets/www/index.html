@@ -23,6 +23,7 @@ button.stat{border:0;color:var(--text);line-height:inherit}button.stat span{colo
 .imagebox.map{padding:4px}.imagebox.map img{max-height:none!important;width:100%}
 .zoom{position:fixed;inset:0;background:#000d;z-index:9;overflow:auto;touch-action:pan-x pan-y pinch-zoom}.zoom img{width:220%;display:block}
 .atlas img{width:100%;border-radius:12px;display:block;margin:8px 0}.atlas ol{margin:10px 0 0;padding-left:22px}
+details.bio{margin-top:10px}details.bio summary{color:var(--accent);font-weight:600;cursor:pointer;min-height:32px}details.bio img,.person img{display:block;max-height:220px;max-width:100%;border-radius:12px;margin:8px 0}.person summary{cursor:pointer;font-weight:600}.person summary small{display:block;color:var(--muted);font-weight:400}#find{width:100%;border:0;border-radius:12px;background:var(--fill);padding:12px 14px}
 </style></head><body><main>
 <div class="top"><div class="brand">ИСТОРИЯ · ЕГЭ</div><div class="tag">ОФЛАЙН-ТРЕНАЖЁР</div></div>
 <section id="home">
@@ -31,10 +32,11 @@ button.stat{border:0;color:var(--text);line-height:inherit}button.stat span{colo
 <div class="modes">
 <button class="mode active" data-mode="all">Все темы</button><button class="mode" data-mode="culture">Культура</button><button class="mode" data-mode="events">События</button><button class="mode" data-mode="people">Личности</button>
 </div>
+<div class="panel"><h2>Личности</h2><p class="muted">Биографии и портреты. Вспомни, кто это, и проверь себя.</p><button class="secondary" id="openPeople" style="width:100%">Биографии</button></div>
 <div class="panel"><h2>Карты войн и походов</h2><p class="muted">Как на ЕГЭ: стрелки, города под цифрами и задания к ним. Нажми на карту, чтобы увеличить.</p>
 <div class="row"><button class="secondary" id="openAtlas">Атлас с подсказками</button><button class="primary" id="mapQuiz" style="margin:0">Задания</button></div></div>
 <div class="panel"><h2>Карточки: учить и играть</h2><p class="muted">Вспомни ответ и переверни карту. Серия верных даёт больше очков, а незнакомые карты возвращаются.</p>
-<div class="decks"><button class="secondary" data-deck="paint">🖼 Картины</button><button class="secondary" data-deck="events">📅 Даты</button><button class="secondary" data-deck="people">👤 Личности</button><button class="secondary" data-deck="culture">🏛 Культура</button></div>
+<div class="decks"><button class="secondary" data-deck="portrait" style="grid-column:span 2">🧑 Портреты</button><button class="secondary" data-deck="paint">🖼 Картины</button><button class="secondary" data-deck="events">📅 Даты</button><button class="secondary" data-deck="people">👤 Личности</button><button class="secondary" data-deck="culture">🏛 Культура</button></div>
 <p class="muted" id="record" style="margin-bottom:0"></p></div>
 <div class="panel">
 <h2>Новая тренировка</h2>
@@ -58,6 +60,10 @@ button.stat{border:0;color:var(--text);line-height:inherit}button.stat span{colo
 <button class="flip" id="card"></button>
 <div class="row hidden" id="judge" style="margin-top:14px"><button class="secondary" id="no">Не знаю</button><button class="primary" id="yes" style="margin:0">Знаю</button></div>
 </section>
+<section id="people" class="hidden">
+<button class="secondary" id="peopleBack">‹ Назад</button><h1 style="margin-top:16px">Биографии</h1>
+<input id="find" type="search" placeholder="Поиск по имени"><div id="peopleList"></div>
+</section>
 <section id="atlas" class="hidden">
 <button class="secondary" id="atlasBack">‹ Назад</button><h1 style="margin-top:16px">Атлас</h1>
 <p class="muted">Сначала назови города под цифрами сам, потом открой подсказку.</p><div id="atlasList"></div>
@@ -80,6 +86,7 @@ button.stat{border:0;color:var(--text);line-height:inherit}button.stat span{colo
 <script src="questions.js"></script>
 <script src="credits.js"></script>
 <script src="maps.js"></script>
+<script src="persons.js"></script>
 <script>
 let DB=[], mode='all', deck=[], index=0, right=0, wrong=0, answered=false, errorsOnly=false;
 const $=id=>document.getElementById(id);
@@ -123,14 +130,16 @@ function render(){
  shuffled.forEach((o,i)=>{let b=document.createElement('button');b.className='opt';b.innerHTML=`<span class="letter">${'АБВГ'[i]}</span><span></span>`;b.children[1].textContent=o.v;b.onclick=()=>choose(b,o,q);$('options').appendChild(b);});
 }
 function infoBlock(q){
- const d=document.createElement('div'),i=q.info;if(!i)return d;d.className='info';
+ const d=document.createElement('div'),i=q.info;
+ if(q.category==='people'){const p=(window.PERSONS||[]).find(x=>x.id===q.person||x.name===q.answer);if(p){const b=document.createElement('details');b.className='bio';b.onclick=e=>e.stopPropagation();const s=document.createElement('summary');s.textContent='Биография: '+p.name;b.appendChild(s);fillBio(b,p);d.appendChild(b)}}
+ if(!i)return d;d.className='info';
  [['b','«'+i.title+'»'],['span',i.author+' · '+i.year],['span',i.about]].forEach(([t,x])=>{const e=document.createElement(t);e.textContent=x;d.appendChild(e)});return d;
 }
 let cDeck=[],cur=null,flipped=false,score=0,streak=0,total=0,missed=0;
 const best=()=>{try{return +localStorage.getItem('cardsBest')||0}catch(e){return 0}};
 function showRecord(){$('record').textContent=best()?'Рекорд: '+best()+' очков':'Рекорда пока нет.'}
 function startCards(kind){
- const pool=DB.filter(q=>kind==='paint'?q.info&&q.image:kind==='culture'?q.category==='culture'&&!/эту картину|эта картина/.test(q.question):q.category===kind);
+ const pool=DB.filter(q=>kind==='paint'?q.info&&q.image:kind==='portrait'?q.person:kind==='culture'?q.category==='culture'&&!/эту картину|эта картина/.test(q.question):q.category===kind&&!q.person);
  cDeck=pool.map(q=>({q,paint:kind==='paint',r:Math.random()})).sort((a,b)=>a.r-b.r).slice(0,15);
  score=streak=missed=0;total=cDeck.length;$('home').classList.add('hidden');$('cards').classList.remove('hidden');nextCard();scrollTo(0,0);
 }
@@ -141,17 +150,26 @@ function nextCard(){
  if(!cur){stats();const rec=score>best();if(rec)try{localStorage.setItem('cardsBest',score)}catch(e){}
   add('h2','Колода пройдена!');add('p','Очки: '+score+(rec?' · новый рекорд!':''));add('p','Карт: '+total+', возвратов: '+missed,'muted');add('span','Нажми, чтобы выйти','hint');return}
  cDeck.unshift(cur);stats();cDeck.shift();
- if(cur.paint){const img=add('img','');img.src=cur.q.image.path;img.alt='Картина';img.onerror=()=>{img.replaceWith(document.createTextNode('🖼 '+cur.q.info.title))};add('p','Название, автор и год?')}else add('p',cur.q.question);
+ if(cur.paint||cur.q.person||cur.q.id.startsWith('bld_')){if(!cur.paint)add('p',cur.q.question);const img=add('img','');img.src=cur.q.image.path;img.alt=cur.q.image.alt;img.onerror=()=>{img.replaceWith(document.createTextNode('🖼 Картинка не загрузилась'))};if(cur.paint)add('p','Название, автор и год?')}else add('p',cur.q.question);
  add('span','Нажми, чтобы перевернуть','hint');
 }
 function flip(){
  if(!cur){closeCards();return}if(flipped)return;flipped=true;const c=$('card');c.innerHTML='';
  if(!cur.paint){add('h2',cur.q.answer);add('p',cur.q.explanation,'muted')}else{const img=add('img','');img.src=cur.q.image.path;img.style.maxHeight='180px';img.onerror=()=>img.remove()}
- if(cur.paint||cur.q.info)c.appendChild(infoBlock(cur.q));
+ c.appendChild(infoBlock(cur.q));
  c.classList.remove('turn');void c.offsetWidth;c.classList.add('turn');$('judge').classList.remove('hidden');
 }
 function judge(ok){if(!flipped||!cur)return;if(ok){streak++;score+=10*Math.min(streak,5)}else{streak=0;missed++;cDeck.splice(Math.min(3,cDeck.length),0,cur)}nextCard()}
 function closeCards(){$('cards').classList.add('hidden');$('home').classList.remove('hidden');showRecord();scrollTo(0,0)}
+function fillBio(box,p){
+ if(p.image){const img=document.createElement('img');img.src=p.image;img.alt=p.name;img.loading='lazy';img.onerror=()=>img.remove();box.appendChild(img)}
+ const t=document.createElement('p');t.textContent=p.years+'. '+p.bio;box.appendChild(t);
+ const c=(window.CREDITS||{})['per_'+p.id];if(c){const m=document.createElement('p');m.className='muted';m.style.fontSize='11px';m.textContent=c;box.appendChild(m)}
+}
+function listPeople(){
+ const list=$('peopleList'),f=$('find').value.trim().toLowerCase();list.innerHTML='';
+ (window.PERSONS||[]).filter(p=>p.name.toLowerCase().includes(f)).forEach(p=>{const d=document.createElement('details');d.className='panel person';const s=document.createElement('summary');s.textContent=p.name;const y=document.createElement('small');y.textContent=p.years;s.appendChild(y);d.appendChild(s);fillBio(d,p);list.appendChild(d)});
+}
 function zoom(src){$('zoomImg').src=src;$('zoom').classList.remove('hidden')}
 function startMaps(){
  const groups=(window.MAPS||[]).map(m=>({r:Math.random(),qs:DB.filter(q=>q.id.startsWith('map_'+m.id))})).sort((a,b)=>a.r-b.r);
@@ -192,6 +210,7 @@ function route(){
 }
 document.querySelectorAll('[data-deck]').forEach(b=>b.onclick=()=>startCards(b.dataset.deck));$('card').onclick=flip;$('yes').onclick=()=>judge(true);$('no').onclick=()=>judge(false);$('cardsBack').onclick=closeCards;showRecord();
 $('openAtlas').onclick=openAtlas;$('atlasBack').onclick=()=>{$('atlas').classList.add('hidden');$('home').classList.remove('hidden');scrollTo(0,0)};$('mapQuiz').onclick=startMaps;$('zoom').onclick=()=>$('zoom').classList.add('hidden');$('questionImage').onclick=()=>zoom($('questionImage').src);
+$('openPeople').onclick=()=>{$('find').value='';listPeople();$('home').classList.add('hidden');$('people').classList.remove('hidden');scrollTo(0,0)};$('peopleBack').onclick=()=>{$('people').classList.add('hidden');$('home').classList.remove('hidden');scrollTo(0,0)};$('find').oninput=listPeople;
 $('showErrors').onclick=()=>{location.hash='errors'};$('back').onclick=()=>{location.hash='home'};addEventListener('hashchange',route);
 document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{document.querySelectorAll('.mode').forEach(x=>x.classList.remove('active'));b.classList.add('active');mode=b.dataset.mode;});
 $('start').onclick=()=>{errorsOnly=false;start()};$('next').onclick=()=>{if(index<deck.length-1){index++;render()}else finish()};
